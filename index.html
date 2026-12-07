@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Günün Aşrı</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; background:#f6f4ef; color:#222;
+         display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; text-align:center; padding:20px; }
+  .kutu { max-width:420px; }
+  h1 { font-size:1.4rem; margin-bottom:.5rem; }
+  a.buton { display:inline-block; margin-top:1rem; padding:.8rem 1.4rem; background:#1f6f50; color:#fff;
+            border-radius:10px; text-decoration:none; font-weight:600; }
+  p { color:#555; }
+</style>
+</head>
+<body>
+<div class="kutu">
+  <h1>Günün Aşrı</h1>
+  <p id="mesaj">Bugünün aşrına yönlendiriliyorsunuz…</p>
+  <a id="link" class="buton" href="#" style="display:none">Aşrı aç</a>
+  <noscript><p>Lütfen tarayıcınızda JavaScript'i açın.</p></noscript>
+</div>
+
+<script>
+  // ============================================================
+  //  AŞR TAKVİMİ — sadece bu listeyi düzenleyin.
+  //  Biçim:  "YYYY-AA-GG": "https://...",
+  //  Hafta sonu / tatil günlerini yazmanıza gerek yok:
+  //  listede olmayan bir günde, ondan önceki son aşr açılır.
+  // ============================================================
+  const TAKVIM = {
+    "2026-12-14": "https://ornek.com/asr-1",
+    "2026-12-15": "https://ornek.com/asr-2",
+    "2026-12-16": "https://ornek.com/asr-3",
+    // ... diğer günler buraya
+  };
+  // ============================================================
+
+  // Türkiye saatine göre bugünün tarihi (YYYY-AA-GG).
+  // Test için adresin sonuna ?tarih=2026-12-15 ekleyebilirsiniz.
+  const testTarihi = new URLSearchParams(location.search).get("tarih");
+  const bugun = /^\d{4}-\d{2}-\d{2}$/.test(testTarihi || "")
+    ? testTarihi
+    : new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+
+  const tarihler = Object.keys(TAKVIM).sort();
+  let secilen = null;
+  if (tarihler.length) {
+    if (TAKVIM[bugun]) secilen = bugun;                              // bugünün aşrı
+    else if (bugun < tarihler[0]) secilen = tarihler[0];             // program başlamadan: ilk aşr
+    else secilen = tarihler.filter(t => t <= bugun).pop();           // hafta sonu/tatil/bitiş: son aşr
+  }
+
+  const hedef = secilen ? TAKVIM[secilen] : null;
+  if (hedef && /^https:\/\//.test(hedef)) {
+    const link = document.getElementById("link");
+    link.href = hedef;
+    link.style.display = "inline-block";
+    location.replace(hedef);
+  } else {
+    document.getElementById("mesaj").textContent = "Bugün için tanımlı bir aşr bulunamadı.";
+  }
+</script>
+</body>
+</html>
